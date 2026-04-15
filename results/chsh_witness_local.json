@@ -30,17 +30,39 @@
     "cx": 1,
     "ry": 1
   },
-  "generated_at_utc": "2026-04-15T04:11:10.934907+00:00",
+  "generated_at_utc": "2026-04-15T23:22:28.469770+00:00",
   "mode": "local",
   "backend": "statevector_estimator",
   "instance": null,
   "job_id": null,
   "ideal_witness": 2.8284271247461894,
+  "run_count": 1,
   "witness": 2.8284271247461894,
   "abs_witness": 2.8284271247461894,
   "stddev": 0.0,
+  "mean_witness": 2.8284271247461894,
+  "witness_stddev_across_runs": 0.0,
+  "witness_ci95": 0.0,
+  "strict_success_rate": 1.0,
+  "success_count": 1,
+  "run_summaries": [
+    {
+      "run_index": 1,
+      "witness": 2.8284271247461894,
+      "stddev": 0.0,
+      "abs_witness": 2.8284271247461894,
+      "violates_classical_bound": true
+    }
+  ],
   "violates_classical_bound": true,
   "transpiled_depth": null,
   "two_qubit_gate_count": null,
-  "operation_counts": null
+  "operation_counts": null,
+  "run_summary": {
+    "run_index": 1,
+    "witness": 2.8284271247461894,
+    "stddev": 0.0,
+    "abs_witness": 2.8284271247461894,
+    "violates_classical_bound": true
+  }
 }

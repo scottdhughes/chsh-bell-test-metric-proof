@@ -10,6 +10,21 @@ You can pin a backend explicitly:
 python chsh_witness.py --backend ibm_fez
 ```
 
+## Repeated-run proof mode
+
+For strict metric-only proof, run repeated hardware jobs:
+
+```bash
+python chsh_witness.py --mode hardware --repetitions 3 --instance open-instance
+```
+
+The output JSON contains `run_summaries` (per-job results), run mean, run standard deviation, and `witness_ci95`.
+Success is defined unambiguously as:
+
+- `abs(witness) > 2.0`
+
+and reported as `strict_success_rate` and `success_count`.
+
 ## Why Transpilation Is Required
 
 Modern IBM Runtime primitives only accept circuits and observables that match the target hardware instruction set architecture.
@@ -26,7 +41,7 @@ This repo handles both:
 
 Without that second step, the observable would refer to the wrong physical qubits after transpilation.
 
-## Why The Transpiled Circuit Still Looks Small
+## Why The Transpiled Circuit Remains Small
 
 The logical circuit is already minimal:
 
@@ -34,7 +49,7 @@ The logical circuit is already minimal:
 - one entangling gate
 - one basis-setting rotation
 
-On a good backend choice, the transpiler can keep the depth low. The checked-in sample run transpiled to depth `8` with a single two-qubit gate.
+On a good backend choice, the transpiler can keep depth low. The checked-in sample run transpiled to depth `8` with a single two-qubit gate.
 
 ## Interpreting Noise
 
@@ -45,7 +60,7 @@ The ideal witness is `2.828427...`, but hardware will return something lower bec
 - two-qubit gate infidelity
 - decoherence during execution
 
-That does not weaken the demo. The interesting threshold is the classical bound at `2`. If the measured witness is clearly above `2`, then the experiment still demonstrates non-classical correlations.
+That does not weaken the demo. The scientific threshold is the classical bound `2`. If `|S2|` is clearly above `2` in the mean proof output, the experiment still demonstrates non-classical correlations.
 
 ## Good Talking Points
 
@@ -53,5 +68,5 @@ If you want to present this repo as evidence of strong quantum engineering judgm
 
 - You used `EstimatorV2` because the task is expectation estimation, not sampling.
 - You handled layout-aware observables correctly after transpilation.
-- You chose a circuit whose physical meaning survives noise and still fits real hardware constraints.
-- You kept the experiment scientifically interpretable instead of just visually interesting.
+- You used an explicit, strict metric-only success criterion (`|S2| > 2`) and repeated-run proof aggregation.
+- You kept the experiment scientifically interpretable instead of only visually interesting.

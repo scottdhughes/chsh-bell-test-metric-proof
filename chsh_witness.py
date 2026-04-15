@@ -17,6 +17,7 @@ import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import mean, pstdev
 from typing import Any
 
 from qiskit import QuantumCircuit
@@ -64,6 +65,12 @@ def parse_args() -> argparse.Namespace:
         help="Preset transpiler optimization level.",
     )
     parser.add_argument(
+        "--repetitions",
+        type=int,
+        default=1,
+        help="Number of hardware runs to execute and aggregate (hardware mode only).",
+    )
+    parser.add_argument(
         "--output",
         default=None,
         help="Where to write the run summary JSON. Defaults depend on execution mode.",
@@ -96,6 +103,15 @@ def to_float(value: Any) -> float:
         except ValueError:
             pass
     return float(value)
+
+
+def aggregate(values: list[float]) -> tuple[float, float, float]:
+    if not values:
+        return 0.0, 0.0, 0.0
+    mean_value = mean(values)
+    stdev_value = pstdev(values) if len(values) > 1 else 0.0
+    ci95_value = 0.0 if len(values) <= 1 else 1.96 * (stdev_value / math.sqrt(len(values)))
+    return mean_value, stdev_value, ci95_value
 
 
 def count_two_qubit_gates(circuit: QuantumCircuit) -> int:
@@ -144,10 +160,23 @@ def base_result(circuit: QuantumCircuit) -> dict[str, Any]:
     }
 
 
+def summarize_run(witness: float, stddev: float, run_index: int) -> dict[str, Any]:
+    abs_witness = abs(witness)
+    return {
+        "run_index": run_index,
+        "witness": witness,
+        "stddev": stddev,
+        "abs_witness": abs_witness,
+        "violates_classical_bound": abs_witness > CLASSICAL_BOUND,
+    }
+
+
 def run_local_experiment() -> dict[str, Any]:
     logical_circuit = build_chsh_circuit()
     witness = ideal_witness(logical_circuit)
     result = base_result(logical_circuit)
+    run_summary = summarize_run(witness, 0.0, 1)
+
     result.update(
         {
             "mode": "local",
@@ -155,13 +184,21 @@ def run_local_experiment() -> dict[str, Any]:
             "instance": None,
             "job_id": None,
             "ideal_witness": witness,
+            "run_count": 1,
             "witness": witness,
             "abs_witness": abs(witness),
             "stddev": 0.0,
+            "mean_witness": witness,
+            "witness_stddev_across_runs": 0.0,
+            "witness_ci95": 0.0,
+            "strict_success_rate": 1.0,
+            "success_count": 1,
+            "run_summaries": [run_summary],
             "violates_classical_bound": abs(witness) > CLASSICAL_BOUND,
             "transpiled_depth": None,
             "two_qubit_gate_count": None,
             "operation_counts": None,
+            "run_summary": run_summary,
         }
     )
     return result
@@ -171,7 +208,11 @@ def run_hardware_experiment(
     instance: str,
     backend_name: str | None,
     optimization_level: int,
+    repetitions: int,
 ) -> dict[str, Any]:
+    logical_circuit = build_chsh_circuit()
+    ideal_value = ideal_witness(logical_circuit)
+
     service = QiskitRuntimeService(instance=instance)
     backend = (
         service.backend(backend_name)
@@ -183,9 +224,6 @@ def run_hardware_experiment(
         )
     )
 
-    logical_circuit = build_chsh_circuit()
-    ideal_value = ideal_witness(logical_circuit)
-
     pass_manager = generate_preset_pass_manager(
         backend=backend,
         optimization_level=optimization_level,
@@ -194,38 +232,67 @@ def run_hardware_experiment(
     isa_observable = WITNESS_OBSERVABLE.apply_layout(isa_circuit.layout)
 
     estimator = Estimator(mode=backend)
-    job = estimator.run([(isa_circuit, isa_observable)])
-    pub_result = job.result()[0]
+    run_count = max(1, int(repetitions))
+    run_summaries: list[dict[str, Any]] = []
+    witness_values: list[float] = []
+    estimator_stds: list[float] = []
 
-    witness = to_float(pub_result.data.evs)
-    std = to_float(pub_result.data.stds)
+    for run_index in range(1, run_count + 1):
+        job = estimator.run([(isa_circuit, isa_observable)])
+        pub_result = job.result()[0]
+        witness = to_float(pub_result.data.evs)
+        std = to_float(pub_result.data.stds)
+        run_summaries.append({"job_id": job.job_id(), **summarize_run(witness, std, run_index)})
+        witness_values.append(witness)
+        estimator_stds.append(std)
+
+    mean_witness, witness_stdev, witness_ci95 = aggregate(witness_values)
+    mean_estimator_stddev = mean(estimator_stds)
+    abs_witness_values = [abs(witness) for witness in witness_values]
+    violations = [value > CLASSICAL_BOUND for value in abs_witness_values]
+    success_count = sum(1 for success in violations if success)
+    strict_success_rate = success_count / run_count
 
     result = base_result(logical_circuit)
     result.update(
         {
             "mode": "hardware",
             "ideal_witness": ideal_value,
+            "run_count": run_count,
             "backend": backend.name,
             "instance": instance,
-            "job_id": job.job_id(),
-            "witness": witness,
-            "abs_witness": abs(witness),
-            "stddev": std,
-            "violates_classical_bound": abs(witness) > CLASSICAL_BOUND,
+            "job_id": run_summaries[0]["job_id"],
+            "witness": mean_witness,
+            "abs_witness": mean(abs_witness_values),
+            "stddev": mean_estimator_stddev,
+            "witness_stddev_across_runs": witness_stdev,
+            "witness_ci95": witness_ci95,
+            "strict_success_rate": strict_success_rate,
+            "success_count": success_count,
+            "run_summaries": run_summaries,
+            "violates_classical_bound": mean(abs_witness_values) > CLASSICAL_BOUND,
             "transpiled_depth": isa_circuit.depth(),
             "two_qubit_gate_count": count_two_qubit_gates(isa_circuit),
             "operation_counts": {
                 name: int(count) for name, count in isa_circuit.count_ops().items()
             },
+            "run_summary": {
+                "first_run_job_id": run_summaries[0]["job_id"],
+                "first_run_witness": run_summaries[0]["witness"],
+                "first_run_stddev": run_summaries[0]["stddev"],
+            },
+            "all_abs_witness_values": abs_witness_values,
         }
     )
-    result["_logical_circuit"] = logical_circuit
-    result["_isa_circuit"] = isa_circuit
     return result
 
 
 def main() -> None:
     args = parse_args()
+
+    if args.mode == "hardware" and args.repetitions < 1:
+        raise ValueError("--repetitions must be >= 1")
+
     result = (
         run_local_experiment()
         if args.mode == "local"
@@ -233,21 +300,17 @@ def main() -> None:
             instance=args.instance,
             backend_name=args.backend,
             optimization_level=args.optimization_level,
+            repetitions=args.repetitions,
         )
     )
 
-    logical_circuit = result.pop("_logical_circuit", build_chsh_circuit())
-    isa_circuit = result.pop("_isa_circuit", None)
-
+    logical_circuit = build_chsh_circuit()
     save_circuit_figure(logical_circuit, args.save_circuit)
-    save_circuit_figure(isa_circuit, args.save_isa_circuit)
 
     output_path = Path(
         args.output
         or (
-            "results/chsh_witness_local.json"
-            if args.mode == "local"
-            else "results/chsh_witness_result.json"
+            "results/chsh_witness_local.json" if args.mode == "local" else "results/chsh_witness_result.json"
         )
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -256,12 +319,16 @@ def main() -> None:
     print(f"Backend: {result['backend']}")
     print(f"Job ID: {result['job_id']}")
     print(f"Ideal {WITNESS_LABEL}: {result['ideal_witness']:.6f}")
-    print(
-        f"Measured {WITNESS_LABEL}: {result['witness']:.6f} +/- {result['stddev']:.6f}"
-    )
+    print(f"Measured {WITNESS_LABEL}: {result['witness']:.6f} +/- {result['stddev']:.6f}")
+    if args.mode == "hardware" and args.repetitions > 1:
+        print(
+            f"Runs: {args.repetitions} | Strict metric success: {result['success_count']}/{args.repetitions} "
+            f"({result['strict_success_rate']:.2%})"
+        )
+        print(f"Aggregate CI95 on mean S2: +/- {result['witness_ci95']:.6f}")
     print(f"Classical bound: {CLASSICAL_BOUND:.6f}")
     print(f"Quantum bound: {QUANTUM_BOUND:.6f}")
-    print(f"Violation: {result['violates_classical_bound']}")
+    print(f"Violation (mean abs witness > bound): {result['violates_classical_bound']}")
     print(f"Wrote {output_path}")
 
 

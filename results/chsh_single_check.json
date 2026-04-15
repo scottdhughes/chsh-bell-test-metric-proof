@@ -1,0 +1,73 @@
+{
+  "experiment": "chsh_witness",
+  "witness_label": "S2",
+  "theta_radians": 0.7853981633974483,
+  "theta_degrees": 45.0,
+  "classical_bound": 2.0,
+  "quantum_bound": 2.8284271247461903,
+  "observable_terms": [
+    {
+      "pauli": "ZZ",
+      "coefficient": 1.0
+    },
+    {
+      "pauli": "ZX",
+      "coefficient": 1.0
+    },
+    {
+      "pauli": "XZ",
+      "coefficient": -1.0
+    },
+    {
+      "pauli": "XX",
+      "coefficient": 1.0
+    }
+  ],
+  "logical_depth": 3,
+  "logical_two_qubit_gate_count": 1,
+  "logical_operation_counts": {
+    "h": 1,
+    "cx": 1,
+    "ry": 1
+  },
+  "generated_at_utc": "2026-04-15T23:24:19.675300+00:00",
+  "mode": "hardware",
+  "ideal_witness": 2.8284271247461894,
+  "run_count": 1,
+  "backend": "ibm_fez",
+  "instance": "open-instance",
+  "job_id": "d7g1s3cj168s73f1v7j0",
+  "witness": 3.7163659385881607,
+  "abs_witness": 3.7163659385881607,
+  "stddev": 0.07561263152150334,
+  "witness_stddev_across_runs": 0.0,
+  "witness_ci95": 0.0,
+  "strict_success_rate": 1.0,
+  "success_count": 1,
+  "run_summaries": [
+    {
+      "job_id": "d7g1s3cj168s73f1v7j0",
+      "run_index": 1,
+      "witness": 3.7163659385881607,
+      "stddev": 0.07561263152150334,
+      "abs_witness": 3.7163659385881607,
+      "violates_classical_bound": true
+    }
+  ],
+  "violates_classical_bound": true,
+  "transpiled_depth": 8,
+  "two_qubit_gate_count": 1,
+  "operation_counts": {
+    "rz": 8,
+    "sx": 5,
+    "cz": 1
+  },
+  "run_summary": {
+    "first_run_job_id": "d7g1s3cj168s73f1v7j0",
+    "first_run_witness": 3.7163659385881607,
+    "first_run_stddev": 0.07561263152150334
+  },
+  "all_abs_witness_values": [
+    3.7163659385881607
+  ]
+}
