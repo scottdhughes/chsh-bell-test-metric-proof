@@ -1,0 +1,50 @@
+{
+  "experiment": "chsh_witness",
+  "witness_label": "S2",
+  "theta_radians": 0.7853981633974483,
+  "theta_degrees": 45.0,
+  "classical_bound": 2.0,
+  "quantum_bound": 2.8284271247461903,
+  "observable_terms": [
+    {
+      "pauli": "ZZ",
+      "coefficient": 1.0
+    },
+    {
+      "pauli": "ZX",
+      "coefficient": 1.0
+    },
+    {
+      "pauli": "XZ",
+      "coefficient": -1.0
+    },
+    {
+      "pauli": "XX",
+      "coefficient": 1.0
+    }
+  ],
+  "logical_depth": 3,
+  "logical_two_qubit_gate_count": 1,
+  "logical_operation_counts": {
+    "h": 1,
+    "cx": 1,
+    "ry": 1
+  },
+  "generated_at_utc": "2026-04-15T04:05:21.417896+00:00",
+  "mode": "hardware",
+  "ideal_witness": 2.8284271247461894,
+  "backend": "ibm_fez",
+  "instance": "open-instance",
+  "job_id": "d7fgsq56agrc738ilmng",
+  "witness": 2.7450773093696315,
+  "abs_witness": 2.7450773093696315,
+  "stddev": 0.02675328851172583,
+  "violates_classical_bound": true,
+  "transpiled_depth": 8,
+  "two_qubit_gate_count": 1,
+  "operation_counts": {
+    "rz": 8,
+    "sx": 5,
+    "cz": 1
+  }
+}

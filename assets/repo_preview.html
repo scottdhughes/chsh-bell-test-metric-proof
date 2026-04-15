@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CHSH Bell Test Preview</title>
+    <style>
+      :root {
+        --bg: #111417;
+        --panel: #171b1f;
+        --text: #f5f1e8;
+        --muted: #bfc7c1;
+        --teal: #53d1b6;
+        --gold: #f1b24a;
+        --coral: #ec6c5f;
+        --line: #2b3438;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1280px;
+        height: 640px;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          ui-sans-serif,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      body {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        overflow: hidden;
+      }
+
+      .copy {
+        padding: 56px 52px 48px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background:
+          radial-gradient(circle at top left, rgba(83, 209, 182, 0.16), transparent 36%),
+          radial-gradient(circle at 75% 15%, rgba(241, 178, 74, 0.10), transparent 28%),
+          var(--bg);
+      }
+
+      .eyebrow {
+        color: var(--teal);
+        font-size: 20px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 14px 0 16px;
+        max-width: 620px;
+        font-size: 56px;
+        line-height: 1.02;
+        font-weight: 800;
+      }
+
+      .lede {
+        max-width: 560px;
+        color: var(--muted);
+        font-size: 22px;
+        line-height: 1.35;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 28px;
+        max-width: 620px;
+        margin-top: 28px;
+      }
+
+      .stat {
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+
+      .label {
+        color: var(--muted);
+        font-size: 15px;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .value {
+        margin-top: 6px;
+        font-size: 31px;
+        line-height: 1.1;
+        font-weight: 800;
+      }
+
+      .value.small {
+        font-size: 22px;
+      }
+
+      .accent {
+        color: var(--gold);
+      }
+
+      .strong {
+        color: var(--teal);
+      }
+
+      .footer {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 18px;
+      }
+
+      .footer strong {
+        color: var(--text);
+      }
+
+      .visual {
+        padding: 36px 42px 36px 12px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 16px;
+        background:
+          linear-gradient(180deg, rgba(236, 108, 95, 0.06), transparent 34%),
+          var(--panel);
+        border-left: 1px solid var(--line);
+      }
+
+      .note {
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      .equation {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      .equation span {
+        color: var(--coral);
+      }
+
+      .images {
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+        gap: 14px;
+        align-self: stretch;
+      }
+
+      .frame {
+        display: grid;
+        grid-template-columns: 118px 1fr;
+        gap: 14px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 8px;
+        min-height: 0;
+      }
+
+      .tag {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .subtag {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.3;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #f7f4eb;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="copy">
+      <div>
+        <div class="eyebrow">Qiskit Runtime / IBM Quantum</div>
+        <h1>CHSH Bell Test on Real Quantum Hardware</h1>
+        <div class="lede">
+          A compact two-qubit Bell experiment with layout-aware observables,
+          ISA transpilation, and a measured witness above the classical bound.
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Measured S2</div>
+            <div class="value strong">2.745077</div>
+          </div>
+          <div class="stat">
+            <div class="label">Classical Bound</div>
+            <div class="value">2.000000</div>
+          </div>
+          <div class="stat">
+            <div class="label">Backend</div>
+            <div class="value accent">ibm_fez</div>
+          </div>
+          <div class="stat">
+            <div class="label">Job ID</div>
+            <div class="value small">d7fgsq56agrc738ilmng</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span><strong>Result:</strong> CHSH violation observed</span>
+        <span><strong>Depth:</strong> 8</span>
+        <span><strong>2Q gates:</strong> 1</span>
+      </div>
+    </section>
+
+    <section class="visual">
+      <div class="note">
+        This repo packages the full workflow: Bell-state preparation, witness
+        construction, ideal validation, backend selection, transpilation, and
+        hardware execution via <strong>EstimatorV2</strong>.
+      </div>
+
+      <div class="equation">
+        <span>S2</span> = &lt;ZZ&gt; + &lt;ZX&gt; - &lt;XZ&gt; + &lt;XX&gt;
+      </div>
+
+      <div class="images">
+        <div class="frame">
+          <div>
+            <div class="tag">Logical Circuit</div>
+            <div class="subtag">
+              Bell-pair preparation plus the basis-setting rotation that reaches
+              the maximal CHSH witness in the ideal case.
+            </div>
+          </div>
+          <img src="./chsh_circuit.png" alt="Logical CHSH circuit" />
+        </div>
+
+        <div class="frame">
+          <div>
+            <div class="tag">ISA Circuit</div>
+            <div class="subtag">
+              Hardware-ready form after backend-aware transpilation and layout
+              mapping for the physical qubits.
+            </div>
+          </div>
+          <img src="./chsh_isa_circuit.png" alt="Transpiled CHSH circuit" />
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
